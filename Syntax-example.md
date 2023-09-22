@@ -59,7 +59,27 @@ values:
             app-secret:
               name: app-secret
 
-  # AWS Provider examples
+  # Vault Provider examples
+  vault:
+    login:
+      fn::open:
+        provider: vault-login
+        inputs:
+          address: https://127.0.0.1:8200/
+          jwt:
+            role: example-role
+    secrets:
+      fn::open:
+        provider: vault-secrets
+        inputs:
+          login: ${vault.login}
+          read:
+            api-key:
+              path: api-key
+            app-secret:
+              path: app-secret
+
+  # AWS Provider examples (PR not merged to prod yet)
   aws:
     login:
       fn::open:
@@ -79,7 +99,7 @@ values:
             app-secret:
               secretId: app-secret
 
-  # Azure Provider examples
+  # Azure Provider examples (PR not merged to prod yet)
   azure:
     login:
       fn::open:
