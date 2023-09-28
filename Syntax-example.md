@@ -31,95 +31,77 @@ values:
 
   # Dynamic secrets can be fetched using fn::open
   awsCreds:
-    fn::open:
-      provider: aws-oidc # Will be removed in favor of aws-login with oidc config
-      inputs:
-        roleArn: arn:aws:iam::086028354146:role/pulumi-deployments-oidc
-        sessionName: pulumi-environments-session
+    fn::open::aws-oidc: # Will be removed in favor of aws-login with oidc config
+      roleArn: arn:aws:iam::086028354146:role/pulumi-deployments-oidc
+      sessionName: pulumi-environments-session
 
   # GCP Provider examples
   gcp:
     login:
-      fn::open:
-        provider: gcp-login
-        inputs:
-          project: 123456789
-          oidc:
-            workloadPoolId: pulumi-esc
-            providerId: pulumi-esc
-            serviceAccount: pulumi-esc@foo-bar-123456.iam.gserviceaccount.com
+      fn::open::gcp-login:
+        project: 123456789
+        oidc:
+          workloadPoolId: pulumi-esc
+          providerId: pulumi-esc
+          serviceAccount: pulumi-esc@foo-bar-123456.iam.gserviceaccount.com
     secrets:
-      fn::open:
-        provider: gcp-secrets
-        inputs:
-          login: ${gcp.login}
-          access:
-            api-key:
-              name: api-key
-            app-secret:
-              name: app-secret
+      fn::open::gcp-secrets:
+        login: ${gcp.login}
+        access:
+          api-key:
+            name: api-key
+          app-secret:
+            name: app-secret
 
   # Vault Provider examples
   vault:
     login:
-      fn::open:
-        provider: vault-login
-        inputs:
-          address: https://127.0.0.1:8200/
-          jwt:
-            role: example-role
+      fn::open::vault-login:
+        address: https://127.0.0.1:8200/
+        jwt:
+          role: example-role
     secrets:
-      fn::open:
-        provider: vault-secrets
-        inputs:
-          login: ${vault.login}
-          read:
-            api-key:
-              path: api-key
-            app-secret:
-              path: app-secret
+      fn::open::vault-secrets:
+        login: ${vault.login}
+        read:
+          api-key:
+            path: api-key
+          app-secret:
+            path: app-secret
 
   # AWS Provider examples (PR not merged to prod yet)
   aws:
     login:
-      fn::open:
-        provider: aws-login
-        inputs:
-          oidc:
-            roleArn: arn:aws:iam::086028354146:role/pulumi-deployments-oidc
-            sessionName: pulumi-environments-session
+      fn::open::aws-login:
+        oidc:
+          roleArn: arn:aws:iam::086028354146:role/pulumi-deployments-oidc
+          sessionName: pulumi-environments-session
     secrets:
-      fn::open:
-        provider: aws-secrets
-        inputs:
-          login: ${aws.login}
-          get:
-            api-key:
-              secretId: api-key
-            app-secret:
-              secretId: app-secret
+      fn::open::aws-secrets:
+        login: ${aws.login}
+        get:
+          api-key:
+            secretId: api-key
+          app-secret:
+            secretId: app-secret
 
   # Azure Provider examples (PR not merged to prod yet)
   azure:
     login:
-      fn::open:
-        provider: azure-login
-        inputs:
-          clientId: aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee
-          tenantId: aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee
-          subscriptionId: /subscriptions/00000000-0000-0000-0000-000000000000
-          oidc: true
+      fn::open::azure-login:
+        clientId: aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee
+        tenantId: aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee
+        subscriptionId: /subscriptions/00000000-0000-0000-0000-000000000000
+        oidc: true
     secrets:
-      fn::open:
-        provider: azure-secrets
-        inputs:
-          login: ${azure.login}
-          vault: https://vault-name.vault.azure.net/type/name/version
-          get:
-            api-key:
-              name: api-key
-            app-secret:
-              name: app-secret
+      fn::open::azure-secrets:
+        login: ${azure.login}
+        vault: https://vault-name.vault.azure.net/type/name/version
+        get:
+          api-key:
+            name: api-key
+          app-secret:
+            name: app-secret
 
   # The environmentVariables top-level key can be used to export environment variables when using
   # `env open --shell`, `env run`, or `pulumi up/preview/refresh/destroy`
