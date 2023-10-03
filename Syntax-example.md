@@ -24,10 +24,10 @@ values:
 
   # Various functions may be used to manipulate values
   functions:
-    - fn::join: [ ", ", ${object.array} ] # joins the array elements with the given delimiter
-    - fn::toBase64: ${password}           # encodes the argument as a Base64 string
-    - fn::toJSON: ${object}               # encodes the argument as a JSON string
-    - fn::toString: ${object}             # encodes the argument as a string
+    - fn::join: [ ", ", "${object.array}" ] # joins the array elements with the given delimiter
+    - fn::toBase64: ${password}             # encodes the argument as a Base64 string
+    - fn::toJSON: ${object}                 # encodes the argument as a JSON string
+    - fn::toString: ${object}               # encodes the argument as a string
 
   # Dynamic secrets can be fetched using fn::open
   awsCreds:
