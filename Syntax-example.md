@@ -1,39 +1,84 @@
 ```yaml
+# ---------------------------------------------------------------------------------------
 # Imports section names the environments to import. Environments are merged in order
 # per JSON merge patch.
+# ---------------------------------------------------------------------------------------
+
+# imports is an optional top-level key
 imports:
-  - foo
-  - bar
+  - environment-a
+  - environment-b
 
-# Values section contains the environment's values. Values are merged onto imported
-# environments per JSON merge patch.
+# ---------------------------------------------------------------------------------------
+# Main configuration -- set configuration values either as static values, or interpolated
+# from other sources. Values are merged onto imported environments per JSON merge patch.
+# ---------------------------------------------------------------------------------------
+
+# values is a required top-level key
 values:
+
   # Values can be objects, arrays, strings, numbers, or booleans
-  object:
-    array: [ "hello", "world" ]
-    string: esc
-    number: 42
-    boolean: true
+  # References to this value will use the path excluding the
+  # top-level "values" key
 
-  # Scalar values may be marked secret
-  password:
-    fn::secret: hunter2
+  # Path is "app"
+  app:
+    # Path is "app.setting"
+    setting: example
 
-  # Values within the environment and its imports may be referenced by interpolations
-  hello: ${object}
+    # Path is "app.replicas"
+    replicas: 3
 
-  # Various functions may be used to manipulate values
-  functions:
-    - fn::join: [ ", ", "${object.array}" ] # joins the array elements with the given delimiter
-    - fn::toBase64: ${password}             # encodes the argument as a Base64 string
-    - fn::toJSON: ${object}                 # encodes the argument as a JSON string
-    - fn::toString: ${object}               # encodes the argument as a string
+    # Path is "app.enabled"
+    enabled: true
 
-  # Dynamic secrets can be fetched using fn::open
-  awsCreds:
-    fn::open::aws-oidc: # Will be removed in favor of aws-login with oidc config
-      roleArn: arn:aws:iam::086028354146:role/pulumi-deployments-oidc
-      sessionName: pulumi-environments-session
+    # Path is "app.nested"
+    nested:
+      # Path is "app.nested.setting"
+      setting: nested-example
+
+    # Path is "app.items"
+    # Array elements are "app.items[0]" and "app.items[1]"
+    items: [ "config-a", "config-b" ]
+
+    # Values within the environment and its imports may be referenced
+    # Path is "app.settingCopy"
+    settingCopy: ${app.setting}
+
+    # ---------------------------------------------------------------------------------------
+    # Functions -- configuration may be transformed with the following functions
+    # ---------------------------------------------------------------------------------------
+
+    # Scalar values may be marked secret
+    # Path is "app.password"
+    password:
+      fn::secret: YQ!r24kdF7
+
+    # Join array elements with the given delimiter
+    # Path is "app.url"
+    url:
+      fn::join: [ ", ", "${app.items}" ]
+
+    # Encode the argument as a Base64 string
+    # Path is "app.passwordB64"
+    passwordB64:
+      fn::toBase64: ${app.password}
+
+    # Encode the argument as a JSON string
+    # Path is "app.jsonConfig"
+    jsonConfig:
+      fn::toJSON: ${app.nested}
+
+    # Encode the argument as a string
+    # Path is "app.strConfig"
+    strConfig:
+      fn::toString: ${app.nested}
+
+  # ---------------------------------------------------------------------------------------
+  # Dynamic configuration from providers -- configuration may be loaded from external 
+  # sources using a variety of providers. This configuration will be loaded when the 
+  # environment is opened.
+  # ---------------------------------------------------------------------------------------
 
   # AWS Provider examples
   aws:
@@ -103,16 +148,19 @@ values:
           app-secret:
             path: app-secret
 
+  # ---------------------------------------------------------------------------------------
+  # Exports -- expose configuration values to particular consumers
+  # ---------------------------------------------------------------------------------------
 
-
-  # The environmentVariables top-level key can be used to export environment variables when using
-  # `env open --shell`, `env run`, or `pulumi up/preview/refresh/destroy`
+  # Configuration nested under the "environmentVariables" key is used to export environment
+  # variables when using `esc open --shell`, `esc run`, or `pulumi up/preview/refresh/destroy`
   environmentVariables:
     AWS_ACCESS_KEY_ID: ${awsCreds.accessKeyId}
     AWS_SECRET_ACCESS_KEY: ${awsCreds.secretAccessKey}
     AWS_SESSION_TOKEN: ${awsCreds.sessionToken}
 
-  # The pulumiConfig top-level key can be used to export pulumi config values for `pulumi up` etc.
+  # Configuration nested under the "pulumiConfig" key will be available to Pulumi stacks that
+  # reference this Environment during `pulumi up/preview/refresh/destroy`
   pulumiConfig:
     aws:region: us-west-2
 ```
