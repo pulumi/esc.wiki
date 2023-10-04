@@ -35,6 +35,40 @@ values:
       roleArn: arn:aws:iam::086028354146:role/pulumi-deployments-oidc
       sessionName: pulumi-environments-session
 
+  # AWS Provider examples
+  aws:
+    login:
+      fn::open::aws-login:
+        oidc:
+          roleArn: arn:aws:iam::086028354146:role/pulumi-deployments-oidc
+          sessionName: pulumi-environments-session
+    secrets:
+      fn::open::aws-secrets:
+        login: ${aws.login}
+        get:
+          api-key:
+            secretId: api-key
+          app-secret:
+            secretId: app-secret
+
+  # Azure Provider examples
+  azure:
+    login:
+      fn::open::azure-login:
+        clientId: aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee
+        tenantId: aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee
+        subscriptionId: /subscriptions/00000000-0000-0000-0000-000000000000
+        oidc: true
+    secrets:
+      fn::open::azure-secrets:
+        login: ${azure.login}
+        vault: https://vault-name.vault.azure.net/type/name/version
+        get:
+          api-key:
+            name: api-key
+          app-secret:
+            name: app-secret
+
   # GCP Provider examples
   gcp:
     login:
@@ -69,39 +103,7 @@ values:
           app-secret:
             path: app-secret
 
-  # AWS Provider examples (PR not merged to prod yet)
-  aws:
-    login:
-      fn::open::aws-login:
-        oidc:
-          roleArn: arn:aws:iam::086028354146:role/pulumi-deployments-oidc
-          sessionName: pulumi-environments-session
-    secrets:
-      fn::open::aws-secrets:
-        login: ${aws.login}
-        get:
-          api-key:
-            secretId: api-key
-          app-secret:
-            secretId: app-secret
 
-  # Azure Provider examples (PR not merged to prod yet)
-  azure:
-    login:
-      fn::open::azure-login:
-        clientId: aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee
-        tenantId: aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee
-        subscriptionId: /subscriptions/00000000-0000-0000-0000-000000000000
-        oidc: true
-    secrets:
-      fn::open::azure-secrets:
-        login: ${azure.login}
-        vault: https://vault-name.vault.azure.net/type/name/version
-        get:
-          api-key:
-            name: api-key
-          app-secret:
-            name: app-secret
 
   # The environmentVariables top-level key can be used to export environment variables when using
   # `env open --shell`, `env run`, or `pulumi up/preview/refresh/destroy`
