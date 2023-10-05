@@ -89,6 +89,7 @@ values:
           sessionName: pulumi-environments-session
     secrets:
       fn::open::aws-secrets:
+        region: us-west-1
         login: ${aws.login}
         get:
           api-key:
