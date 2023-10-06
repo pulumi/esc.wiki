@@ -108,7 +108,7 @@ values:
     secrets:
       fn::open::azure-secrets:
         login: ${azure.login}
-        vault: https://vault-name.vault.azure.net/type/name/version
+        vault: example-vault-name
         get:
           api-key:
             name: api-key
