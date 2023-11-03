@@ -50,6 +50,8 @@ values:
     # ---------------------------------------------------------------------------------------
 
     # Scalar values may be marked secret
+    # When the environment is saved, the value will be encrypted and rewritten
+    # as ciphertext.
     # Path is "app.password"
     password:
       fn::secret: YQ!r24kdF7
